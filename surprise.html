@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090706">
+  <meta name="description" content="A tiny handmade surprise, made with love for Kandhaaa.">
+  <title>Actual Surprise ♡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="surprise.css">
+</head>
+<body class="surprise-body">
+  <main class="cinema" id="cinema">
+    <div class="cinema-vignette" aria-hidden="true"></div>
+    <div class="distant-glow" aria-hidden="true"></div>
+    <div class="dust-field" id="dustField" aria-hidden="true"></div>
+    <div class="butterflies" aria-hidden="true"><span class="butterfly b-one"><i></i><i></i></span><span class="butterfly b-two"><i></i><i></i></span><span class="butterfly b-three"><i></i><i></i></span></div>
+
+    <header class="cinema-controls">
+      <button class="cinema-back" id="backToLetter"><span aria-hidden="true">←</span> Back to your letter</button>
+      <div class="sound-panel" aria-label="Piano music controls">
+        <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false"><span class="sound-glyph">♫</span><span id="soundLabel">Mute piano</span></button>
+        <label class="volume-control"><span>VOL</span><input id="volumeSlider" type="range" min="0" max="100" value="34" aria-label="Piano volume"></label>
+      </div>
+    </header>
+
+    <section class="horse-stage" id="horseStage" aria-label="A wooden rocking horse appears in a warm cinematic scene">
+      <div class="stage-haze"></div><div class="floor-shadow"></div>
+      <div class="fallback-horse" id="fallbackHorse" aria-hidden="true">
+        <svg viewBox="0 0 920 600" role="presentation" focusable="false">
+          <defs>
+            <linearGradient id="wood" x1="0" y1="0" x2="1" y2=".82"><stop stop-color="#f1c985"/><stop offset=".22" stop-color="#b8783d"/><stop offset=".47" stop-color="#814923"/><stop offset=".68" stop-color="#c48948"/><stop offset="1" stop-color="#53301e"/></linearGradient>
+            <linearGradient id="woodLight" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e4b873"/><stop offset=".45" stop-color="#a86735"/><stop offset="1" stop-color="#4d2c1d"/></linearGradient>
+            <linearGradient id="saddle" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7e3030"/><stop offset="1" stop-color="#32191b"/></linearGradient>
+            <radialGradient id="shine"><stop stop-color="#ffdf9e" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf7b" stop-opacity="0"/></radialGradient>
+            <filter id="softShadow" x="-40%" y="-40%" width="180%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+            <filter id="woodGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <ellipse cx="482" cy="520" rx="305" ry="31" fill="#100a07" opacity=".68" filter="url(#softShadow)"/>
+          <g class="fallback-rocking">
+            <g fill="none" stroke="#38251b" stroke-width="27" stroke-linecap="round"><path d="M172 455 Q465 531 768 455"/><path d="M196 469 Q469 540 743 469" stroke="#b37940" stroke-width="7" opacity=".85"/></g>
+            <g fill="url(#woodLight)" stroke="#412619" stroke-width="8" stroke-linejoin="round">
+              <path d="M315 347 Q300 408 287 457 Q283 472 298 478 L331 478 Q344 472 341 458 L356 392Z"/>
+              <path d="M398 362 Q414 416 423 461 Q427 476 445 476 L470 473 Q480 468 472 454 L455 375Z"/>
+              <path d="M563 352 Q552 405 548 455 Q547 472 565 476 L592 476 Q606 471 598 455 L603 377Z"/>
+              <path d="M633 331 Q662 386 681 440 Q689 457 707 450 L729 439 Q738 430 724 416 L677 330Z"/>
+            </g>
+            <path d="M285 316 Q321 250 435 243 Q540 232 631 281 Q662 298 660 330 Q645 371 562 379 Q448 401 344 370 Q289 352 285 316Z" fill="url(#wood)" stroke="#462a1b" stroke-width="9"/>
+            <path d="M389 268 Q422 211 444 148 Q457 103 501 95 Q542 88 563 113 L585 137 Q606 153 643 149 Q680 146 705 169 Q724 187 712 205 Q700 220 671 216 L630 206 Q604 207 596 232 L579 291 Q522 286 470 301Z" fill="url(#woodLight)" stroke="#462a1b" stroke-width="10" stroke-linejoin="round"/>
+            <path d="M638 148 Q656 106 681 87 Q695 79 703 97 L711 144 Q742 145 762 162 Q780 177 766 191 Q751 204 717 201 L682 194Z" fill="url(#wood)" stroke="#462a1b" stroke-width="9" stroke-linejoin="round"/>
+            <path d="M746 163 Q788 153 807 171 Q821 184 808 194 Q788 203 758 192Z" fill="url(#woodLight)" stroke="#462a1b" stroke-width="7"/>
+            <path d="M686 90 Q693 60 710 48 Q722 43 725 58 L720 103" fill="url(#woodLight)" stroke="#462a1b" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M583 135 Q568 97 588 75 Q602 64 604 88 L609 132" fill="url(#woodLight)" stroke="#462a1b" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M418 260 Q451 229 479 188 Q506 147 557 127 Q572 125 573 144 Q554 164 543 185 Q526 233 509 283Z" fill="#462a1b" opacity=".9"/>
+            <path d="M413 257 Q455 222 485 174 M429 266 Q474 223 500 187 M446 274 Q482 243 515 206 M464 280 Q502 250 528 216" fill="none" stroke="#c38c51" stroke-width="7" stroke-linecap="round" opacity=".76"/>
+            <path d="M297 290 Q250 272 229 298 Q218 313 239 329 L296 341" fill="url(#woodLight)" stroke="#462a1b" stroke-width="8"/>
+            <path d="M421 269 Q470 246 521 254 Q550 258 573 276 L560 299 Q493 289 434 310Z" fill="url(#saddle)" stroke="#2c1718" stroke-width="7"/>
+            <path d="M420 266 Q483 245 542 259" fill="none" stroke="#d8ad6a" stroke-width="6"/>
+            <path d="M674 154 Q699 163 722 169 M682 196 Q714 202 739 193" fill="none" stroke="#603522" stroke-width="6" stroke-linecap="round" opacity=".85"/>
+            <ellipse cx="704" cy="159" rx="7" ry="9" fill="#170f0c"/><circle cx="706" cy="156" r="2.5" fill="#ffe2ac"/>
+            <path d="M789 178 Q799 177 804 182" fill="none" stroke="#392216" stroke-width="4" stroke-linecap="round"/>
+            <path d="M351 284 Q451 270 541 295 M319 318 Q417 348 520 330 M386 365 Q455 381 538 361 M480 103 Q521 101 550 124 M482 125 Q516 134 539 148 M588 316 Q618 317 641 306" fill="none" stroke="#f0c782" stroke-width="4" opacity=".36"/>
+            <path d="M328 398 Q320 437 314 457 M437 399 Q448 437 450 455 M570 398 Q565 435 568 454 M650 371 Q680 410 697 433" fill="none" stroke="#f0c782" stroke-width="3" opacity=".42"/>
+            <g fill="#c89452" stroke="#4a2c1d" stroke-width="5"><circle cx="325" cy="472" r="10"/><circle cx="452" cy="471" r="10"/><circle cx="579" cy="472" r="10"/><circle cx="705" cy="443" r="10"/></g>
+          </g>
+        </svg>
+      </div>
+      <div class="three-host" id="threeHost" aria-hidden="true"></div>
+      <p class="scene-caption" id="sceneCaption">A little something made just for you</p>
+    </section>
+
+    <section class="final-message" id="finalMessage" aria-live="polite" hidden>
+      <div class="message-kicker">FROM MY HEART TO YOURS</div>
+      <p class="message-line">One little thing, kandhaaa... <span>❤️</span></p>
+      <p class="message-line">I actually wanted to get you a real wooden horse as a gift, but unfortunately, I couldn't find one.</p>
+      <p class="message-line">So, I thought... why not create one for you in my own little way? 🥹</p>
+      <p class="message-line">It may not be a real horse that you can hold, but I hope this little surprise brings a smile to your face.</p>
+      <p class="message-line">I couldn't get you the horse I wanted, but I still wanted to give you something special.</p>
+      <p class="message-line message-love"><strong>Made with love, especially for you.</strong></p>
+      <p class="message-line message-signoff">Forever your annoying Anna. ❤️🫂</p>
+      <div class="message-actions"><button id="replaySurprise" type="button">Replay the surprise</button><button id="messageBack" type="button">Back to your letter</button></div>
+    </section>
+    <button class="audio-fallback" id="audioFallback" type="button" hidden>Tap to start the piano ♡</button>
+  </main>
+  <script src="surprise.js"></script>
+</body>
+</html>

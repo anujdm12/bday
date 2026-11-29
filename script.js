@@ -62,9 +62,11 @@
     window.history.pushState({ birthdayLetter: true }, '', '#letter-reveal');
     requestAnimationFrame(() => {
       letterPage.classList.add('entered');
-      letterPaper.querySelectorAll('.letter-content p').forEach((paragraph, index) => {
+      const letterParagraphs = letterPaper.querySelectorAll('.letter-content p');
+      letterParagraphs.forEach((paragraph, index) => {
         window.setTimeout(() => paragraph.classList.add('shown'), 180 + index * 360);
       });
+      window.setTimeout(() => letterPage.classList.add('invite-ready'), 180 + letterParagraphs.length * 360 + 450);
     });
   }
   function closeLetterPage() {
@@ -76,6 +78,20 @@
   }
   document.getElementById('backToBirthday').addEventListener('click', () => window.history.back());
   window.addEventListener('popstate', closeLetterPage);
+  document.getElementById('actualSurpriseBtn').addEventListener('click', (event) => {
+    const surpriseButton = event.currentTarget;
+    if (surpriseButton.disabled) return;
+    surpriseButton.disabled = true;
+    const returnAudio = { resume: playing, time: song.currentTime };
+    try {
+      sessionStorage.setItem('birthday-song-return', JSON.stringify(returnAudio));
+      sessionStorage.setItem('surprise-letter-origin', window.location.href);
+      sessionStorage.setItem('surprise-start-piano', '1');
+    } catch (error) { /* Audio still works without session storage. */ }
+    song.pause();
+    document.body.classList.add('leaving-for-surprise');
+    window.setTimeout(() => { window.location.href = 'surprise.html'; }, 360);
+  });
   giftBtn.addEventListener('click', () => {
     if (finalSection.classList.contains('opened')) return;
     finalSection.classList.add('opened');
@@ -110,17 +126,6 @@
     });
   }, { root: document.querySelector('.app-shell > main'), threshold: 0.12 });
   document.querySelectorAll('.reveal').forEach((item) => observer.observe(item));
-  const letterObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.querySelectorAll('.letter-content p').forEach((paragraph, index) => {
-        window.setTimeout(() => paragraph.classList.add('shown'), index * 360);
-      });
-      letterObserver.unobserve(entry.target);
-    });
-  }, { root: document.querySelector('.app-shell > main'), threshold: 0.2 });
-  letterObserver.observe(document.querySelector('.letter-paper'));
-
   // The supplied birthday song starts only after the visitor taps play.
   const musicBtn = document.getElementById('musicBtn');
   const musicLabel = document.getElementById('musicLabel');
@@ -141,6 +146,28 @@
     musicBtn.setAttribute('aria-pressed', 'false');
     musicLabel.textContent = 'Song finished';
     musicBtn.disabled = true;
+  });
+  window.addEventListener('pageshow', async () => {
+    let returnAudio;
+    try {
+      returnAudio = JSON.parse(sessionStorage.getItem('birthday-song-return') || 'null');
+      sessionStorage.removeItem('birthday-song-return');
+    } catch (error) { return; }
+    if (!returnAudio?.resume) return;
+    song.currentTime = returnAudio.time || 0;
+    try {
+      await song.play();
+      playing = true;
+      musicBtn.hidden = false;
+      musicBtn.disabled = false;
+      musicBtn.classList.add('playing');
+      musicBtn.setAttribute('aria-pressed', 'true');
+      musicLabel.textContent = 'Pause music';
+    } catch (error) {
+      musicLabel.textContent = 'Tap to continue birthday music';
+      musicBtn.hidden = false;
+      musicBtn.disabled = true;
+    }
   });
 
   const islandBtn = document.getElementById('islandBtn');
