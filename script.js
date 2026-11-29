@@ -50,6 +50,8 @@
   const mainScroller = document.querySelector('.app-shell > main');
   const letterPage = document.getElementById('letterRevealPage');
   const letterMount = document.getElementById('letterMount');
+  const musicBtn = document.getElementById('musicBtn');
+  const letterMusicSlot = document.getElementById('letterMusicSlot');
   let birthdayScrollPosition = 0;
   function showLetterPage() {
     const letterPaper = letterMount.querySelector('.letter-paper');
@@ -57,6 +59,8 @@
     letterPaper.querySelectorAll('.letter-content p').forEach((paragraph) => paragraph.classList.remove('shown'));
     birthdayScrollPosition = mainScroller.scrollTop;
     letterPage.hidden = false;
+    letterPage.classList.remove('ending-ready', 'invite-ready');
+    letterMusicSlot.append(musicBtn);
     appShell.classList.add('letter-mode');
     mainScroller.scrollTop = 0;
     window.history.pushState({ birthdayLetter: true }, '', '#letter-reveal');
@@ -66,12 +70,20 @@
       letterParagraphs.forEach((paragraph, index) => {
         window.setTimeout(() => paragraph.classList.add('shown'), 180 + index * 360);
       });
-      window.setTimeout(() => letterPage.classList.add('invite-ready'), 180 + letterParagraphs.length * 360 + 450);
+      const lastLetterLine = 180 + Math.max(0, letterParagraphs.length - 1) * 360;
+      const endingLines = [...letterPage.querySelectorAll('.ending-line')];
+      const endingStart = lastLetterLine + 500;
+      window.setTimeout(() => {
+        letterPage.classList.add('ending-ready');
+        endingLines.forEach((line, index) => window.setTimeout(() => line.classList.add('shown'), 140 + index * 460));
+      }, endingStart);
+      window.setTimeout(() => letterPage.classList.add('invite-ready'), endingStart + endingLines.length * 460 + 700);
     });
   }
   function closeLetterPage() {
     if (!appShell.classList.contains('letter-mode')) return;
     appShell.classList.remove('letter-mode');
+    appShell.append(musicBtn);
     letterPage.classList.remove('entered');
     letterPage.hidden = true;
     mainScroller.scrollTop = birthdayScrollPosition;
@@ -127,7 +139,6 @@
   }, { root: document.querySelector('.app-shell > main'), threshold: 0.12 });
   document.querySelectorAll('.reveal').forEach((item) => observer.observe(item));
   // The supplied birthday song starts only after the visitor taps play.
-  const musicBtn = document.getElementById('musicBtn');
   const musicLabel = document.getElementById('musicLabel');
   const song = document.getElementById('birthdaySong');
   let playing = false;
