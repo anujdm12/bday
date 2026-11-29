@@ -20,9 +20,9 @@
 
     <header class="cinema-controls">
       <button class="cinema-back" id="backToLetter"><span aria-hidden="true">←</span> Back to your letter</button>
-      <div class="sound-panel" aria-label="Piano music controls">
-        <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false"><span class="sound-glyph">♫</span><span id="soundLabel">Mute piano</span></button>
-        <label class="volume-control"><span>VOL</span><input id="volumeSlider" type="range" min="0" max="100" value="34" aria-label="Piano volume"></label>
+      <div class="sound-panel" aria-label="Horse surprise music controls">
+        <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false"><span class="sound-glyph">♫</span><span id="soundLabel">Mute music</span></button>
+        <label class="volume-control"><span>VOL</span><input id="volumeSlider" type="range" min="0" max="100" value="34" aria-label="Horse surprise music volume"></label>
       </div>
     </header>
 
@@ -73,8 +73,9 @@
       <p class="message-line message-signoff">Forever your annoying Anna. ❤️🫂</p>
       <div class="message-actions"><button id="replaySurprise" type="button">Replay the surprise</button><button id="messageBack" type="button">Back to your letter</button></div>
     </section>
-    <button class="audio-fallback" id="audioFallback" type="button" hidden>Tap to start the piano ♡</button>
+    <button class="audio-fallback" id="audioFallback" type="button" hidden>Tap to start the music ♡</button>
   </main>
+  <audio id="horseBgm" src="assets/horse-surprise-bgm.mp3" preload="none" loop></audio>
   <script src="surprise.js"></script>
 </body>
 </html>

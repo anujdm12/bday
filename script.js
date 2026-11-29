@@ -98,7 +98,7 @@
     try {
       sessionStorage.setItem('birthday-song-return', JSON.stringify(returnAudio));
       sessionStorage.setItem('surprise-letter-origin', window.location.href);
-      sessionStorage.setItem('surprise-start-piano', '1');
+      sessionStorage.setItem('surprise-start-horse-music', '1');
     } catch (error) { /* Audio still works without session storage. */ }
     song.pause();
     document.body.classList.add('leaving-for-surprise');

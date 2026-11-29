@@ -12,14 +12,10 @@
   const soundToggle = document.getElementById('soundToggle');
   const soundLabel = document.getElementById('soundLabel');
   const volumeSlider = document.getElementById('volumeSlider');
+  const horseBgm = document.getElementById('horseBgm');
   let timers = [];
-  let audioTimers = [];
   let animationFrame = 0;
   let sequenceStart = performance.now();
-  let audioContext = null;
-  let masterGain = null;
-  let pianoTimer = 0;
-  let noteIndex = 0;
   let muted = false;
   let renderer = null;
   let scene = null;
@@ -41,12 +37,6 @@
     timers.push(id);
     return id;
   }
-  function audioLater(callback, delay) {
-    const id = window.setTimeout(callback, delay);
-    audioTimers.push(id);
-    return id;
-  }
-
   function makeDust() {
     const field = document.getElementById('dustField');
     const dustCount = window.innerWidth < 600 ? 30 : 52;
@@ -62,81 +52,37 @@
     }
   }
 
-  function playNote(frequency, duration = 2.4, volume = .075) {
-    if (!audioContext || !masterGain || muted) return;
-    const start = audioContext.currentTime;
-    const noteGain = audioContext.createGain();
-    noteGain.gain.setValueAtTime(.0001, start);
-    noteGain.gain.exponentialRampToValueAtTime(volume, start + .018);
-    noteGain.gain.exponentialRampToValueAtTime(.0001, start + duration);
-    noteGain.connect(masterGain);
-    [1, 2, 3].forEach((partial, index) => {
-      const oscillator = audioContext.createOscillator();
-      const partialGain = audioContext.createGain();
-      oscillator.type = 'sine';
-      oscillator.frequency.value = frequency * partial;
-      partialGain.gain.value = [1, .22, .07][index];
-      oscillator.connect(partialGain).connect(noteGain);
-      oscillator.start(start);
-      oscillator.stop(start + duration + .05);
-    });
-    audioLater(() => noteGain.disconnect(), duration * 1000 + 250);
-  }
-
-  const melody = [
-    [392, 523, 659], [349, 440, 587], [330, 494, 587], [294, 440, 523],
-    [392, 523, 659], [349, 466, 587], [330, 440, 554], [262, 392, 523]
-  ];
-  function pianoStep() {
-    if (!audioContext || cleaned) return;
-    const chord = melody[noteIndex % melody.length];
-    playNote(chord[0] / 2, 3.5, .08);
-    playNote(chord[1], 2.8, .045);
-    audioLater(() => playNote(chord[2], 2.2, .038), 140);
-    noteIndex++;
-    pianoTimer = audioLater(pianoStep, 1450);
-  }
-
-  async function startPiano() {
+  async function startHorseMusic() {
     try {
-      if (!audioContext) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) throw new Error('Web Audio is unavailable');
-        audioContext = new AudioCtx();
-        masterGain = audioContext.createGain();
-        masterGain.gain.value = Number(volumeSlider.value) / 100;
-        masterGain.connect(audioContext.destination);
-      }
-      if (audioContext.state === 'suspended') await audioContext.resume();
-      if (audioContext.state !== 'running') throw new Error('Audio is blocked');
+      horseBgm.volume = Number(volumeSlider.value) / 100;
+      horseBgm.muted = muted;
+      await horseBgm.play();
       audioFallback.hidden = true;
       soundToggle.disabled = false;
-      soundLabel.textContent = muted ? 'Unmute piano' : 'Mute piano';
+      soundLabel.textContent = muted ? 'Unmute music' : 'Mute music';
       soundToggle.setAttribute('aria-pressed', String(muted));
-      if (!pianoTimer) pianoStep();
       return true;
     } catch (error) {
       audioFallback.hidden = false;
-      soundLabel.textContent = 'Piano unavailable';
+      soundLabel.textContent = 'Music unavailable';
       return false;
     }
   }
 
   soundToggle.addEventListener('click', async () => {
-    if (!audioContext || audioContext.state !== 'running') {
-      await startPiano();
+    if (horseBgm.paused) {
+      await startHorseMusic();
       return;
     }
     muted = !muted;
-    masterGain.gain.setTargetAtTime(muted ? 0 : Number(volumeSlider.value) / 100, audioContext.currentTime, .08);
+    horseBgm.muted = muted;
     soundToggle.setAttribute('aria-pressed', String(muted));
-    soundLabel.textContent = muted ? 'Unmute piano' : 'Mute piano';
+    soundLabel.textContent = muted ? 'Unmute music' : 'Mute music';
   });
   volumeSlider.addEventListener('input', () => {
-    if (!masterGain || !audioContext) return;
-    if (!muted) masterGain.gain.setTargetAtTime(Number(volumeSlider.value) / 100, audioContext.currentTime, .04);
+    horseBgm.volume = Number(volumeSlider.value) / 100;
   });
-  audioFallback.addEventListener('click', startPiano);
+  audioFallback.addEventListener('click', startHorseMusic);
 
   function smooth(value) {
     const x = Math.max(0, Math.min(1, value));
@@ -515,9 +461,8 @@
     cleaned = true;
     timers.forEach(window.clearTimeout);
     timers = [];
-    window.clearTimeout(pianoTimer);
-    audioTimers.forEach(window.clearTimeout);
-    audioTimers = [];
+    horseBgm.pause();
+    horseBgm.currentTime = 0;
     cancelAnimationFrame(animationFrame);
     if (resizeObserver) resizeObserver.disconnect();
     if (renderer) {
@@ -542,7 +487,6 @@
       dustPoints = null;
       dustPositions = null;
     }
-    if (audioContext && audioContext.state !== 'closed') audioContext.close();
   }
 
   function returnToLetter() {
@@ -564,10 +508,10 @@
   startCinematic();
   let startFromBirthdayButton = false;
   try {
-    startFromBirthdayButton = sessionStorage.getItem('surprise-start-piano') === '1';
-    sessionStorage.removeItem('surprise-start-piano');
-  } catch (error) { /* The on-screen piano button remains available. */ }
-  if (startFromBirthdayButton) startPiano();
+    startFromBirthdayButton = sessionStorage.getItem('surprise-start-horse-music') === '1';
+    sessionStorage.removeItem('surprise-start-horse-music');
+  } catch (error) { /* The on-screen music button remains available. */ }
+  if (startFromBirthdayButton) startHorseMusic();
   else audioFallback.hidden = false;
   loadThree();
   animationFrame = requestAnimationFrame(animate);
