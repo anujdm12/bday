@@ -1,0 +1,15 @@
+# For Chellame Magale ♡
+
+A responsive, dependency-free birthday surprise site built with plain HTML, CSS, and JavaScript.
+
+## Preview
+
+Open `index.html` in a modern browser. The Google Fonts link is optional; the page has system serif and sans-serif fallbacks.
+
+## Publish
+
+The site is static and can be hosted by any static web host. Upload `index.html`, `style.css`, `script.js`, `chellame-magale.mp3`, and the full `assets` folder together, keeping the folder structure intact. The host will provide a public URL.
+
+## Photos and music
+
+Choose a photo in any scrapbook frame to preview it in that frame for the current browser session. The selection stays on the device and is not uploaded. Opening the gift starts the supplied song; a pause control appears while it plays. Music does not autoplay on page load.
