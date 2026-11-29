@@ -108,7 +108,7 @@
     if (finalSection.classList.contains('opened')) return;
     finalSection.classList.add('opened');
     giftBtn.setAttribute('aria-expanded', 'true');
-    giftBtn.querySelector('.gift-hint').textContent = 'a little love, just for you ♡';
+    giftBtn.querySelector('.gift-hint').textContent = 'opening your letter ♡';
     startBirthdaySong();
     celebrate(65);
     window.setTimeout(showLetterPage, 750);
