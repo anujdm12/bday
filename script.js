@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   const envelope = document.querySelector('.envelope');
   const openBtn = document.getElementById('openBtn');
   const birthday = document.getElementById('birthday');
@@ -119,22 +119,6 @@
       islandBtn.setAttribute('aria-expanded', 'false');
     }, 3200);
   });
-
-  // Keep the glass dock in sync with the scene currently in view.
-  const navItems = [...document.querySelectorAll('.nav-item')];
-  const navObserver = new IntersectionObserver((entries) => {
-    const visible = entries.filter((entry) => entry.isIntersecting)
-      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-    if (!visible) return;
-    const activeId = visible.target.id === 'home' ? 'birthday' : visible.target.id;
-    navItems.forEach((item) => {
-      const active = item.getAttribute('href') === `#${activeId}`;
-      item.classList.toggle('active', active);
-      if (active) item.setAttribute('aria-current', 'page');
-      else item.removeAttribute('aria-current');
-    });
-  }, { root: document.querySelector('.app-shell > main'), threshold: [0.2, 0.4, 0.6] });
-  document.querySelectorAll('main > section').forEach((section) => navObserver.observe(section));
 
   const floaties = document.querySelector('.floaties');
   for (let i = 0; i < 12; i++) {

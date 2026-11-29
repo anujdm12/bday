@@ -1,4 +1,4 @@
-# For Chellame Magale ♡
+﻿# For Chellame Magale ♡
 
 A responsive, dependency-free birthday surprise site built with plain HTML, CSS, and JavaScript.
 
