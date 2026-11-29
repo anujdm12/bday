@@ -1,8 +1,11 @@
-(() => {
+﻿(() => {
   const cinema = document.getElementById('cinema');
   const stage = document.getElementById('horseStage');
   const host = document.getElementById('threeHost');
   const fallback = document.getElementById('fallbackHorse');
+  const fallbackLegs = [...fallback.querySelectorAll('.walk-leg')];
+  const fallbackFigure = fallback.querySelector('.horse-figure');
+  const waitOverlay = document.getElementById('waitOverlay');
   const message = document.getElementById('finalMessage');
   const messageLines = [...document.querySelectorAll('.message-line')];
   const audioFallback = document.getElementById('audioFallback');
@@ -25,6 +28,11 @@
   let spotlight = null;
   let dustPoints = null;
   let dustPositions = null;
+  let groundShadow = null;
+  let travelStart = -2.1;
+  let travelEnd = 2.1;
+  let trackingRatio = .35;
+  let cameraStartZ = 14.5;
   let resizeObserver = null;
   let cleaned = false;
 
@@ -143,158 +151,221 @@
     later(() => message.classList.add('all-shown'), 160 + messageLines.length * 390 + 350);
   }
 
+  function finishWalkingSequence() {
+    cinema.classList.add('walk-paused');
+    waitOverlay.classList.add('leaving');
+    later(() => {
+      waitOverlay.hidden = true;
+      revealMessage();
+    }, 760);
+  }
+
   function startCinematic() {
     timers.forEach(window.clearTimeout);
     timers = [];
     message.classList.remove('visible', 'all-shown');
     messageLines.forEach((line) => line.classList.remove('shown'));
     message.hidden = true;
-    cinema.classList.remove('warmth', 'horse-entered');
+    cinema.classList.remove('warmth', 'horse-entered', 'walk-paused');
+    waitOverlay.hidden = false;
+    waitOverlay.classList.remove('leaving');
+    waitOverlay.classList.add('active');
     sequenceStart = performance.now();
-    if (horse) horse.position.x = -3.7;
-    later(() => cinema.classList.add('warmth'), 320);
-    later(() => cinema.classList.add('horse-entered'), 1500);
-    later(revealMessage, 4900);
-  }
-
-  function createWoodTexture(THREE) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
-    const context = canvas.getContext('2d');
-    const gradient = context.createLinearGradient(0, 0, 512, 512);
-    gradient.addColorStop(0, '#b47a43');
-    gradient.addColorStop(.28, '#754629');
-    gradient.addColorStop(.48, '#d09a59');
-    gradient.addColorStop(.72, '#704123');
-    gradient.addColorStop(1, '#bd8549');
-    context.fillStyle = gradient;
-    context.fillRect(0, 0, 512, 512);
-    for (let line = 0; line < 150; line++) {
-      const x = Math.random() * 512;
-      const bend = 2 + Math.random() * 16;
-      context.beginPath();
-      context.moveTo(x, 0);
-      context.bezierCurveTo(x + bend, 150, x - bend, 340, x + (Math.random() - .5) * 18, 512);
-      context.strokeStyle = line % 6 === 0 ? 'rgba(48,24,12,.24)' : 'rgba(255,211,142,.09)';
-      context.lineWidth = line % 8 === 0 ? 2.1 : .65;
-      context.stroke();
-    }
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-    return texture;
+    if (horse) horse.position.x = travelStart;
+    fallback.style.setProperty('--walk-x', '0px');
+    fallbackLegs.forEach((leg) => leg.setAttribute('transform', 'rotate(0 0 0)'));
+    later(() => cinema.classList.add('warmth'), 180);
+    later(() => cinema.classList.add('horse-entered'), 650);
+    later(finishWalkingSequence, 10000);
   }
 
   function createHorse(THREE) {
-    const pivot = new THREE.Group();
-    const woodMap = createWoodTexture(THREE);
-    const wood = new THREE.MeshStandardMaterial({ map: woodMap, roughness: .48, metalness: .02 });
-    const darkWood = new THREE.MeshStandardMaterial({ color: '#5b351f', roughness: .52, map: woodMap });
-    const maneMaterial = new THREE.MeshStandardMaterial({ color: '#39261c', roughness: .83 });
-    const leather = new THREE.MeshStandardMaterial({ color: '#57262b', roughness: .72 });
-    const brass = new THREE.MeshStandardMaterial({ color: '#b98a4f', metalness: .56, roughness: .36 });
-    const eyeMaterial = new THREE.MeshStandardMaterial({ color: '#1b100b', roughness: .24 });
+    const horse = new THREE.Group();
+    const legs = [];
+    const ivory = new THREE.MeshPhysicalMaterial({ color: '#f7f3e6', roughness: .28, clearcoat: .8, clearcoatRoughness: .22 });
+    const ivoryShade = new THREE.MeshPhysicalMaterial({ color: '#ddd5c3', roughness: .36, clearcoat: .45 });
+    const gold = new THREE.MeshStandardMaterial({ color: '#d69a33', metalness: .24, roughness: .4 });
+    const goldLight = new THREE.MeshStandardMaterial({ color: '#f2cf63', metalness: .2, roughness: .32 });
+    const red = new THREE.MeshStandardMaterial({ color: '#bd302b', roughness: .43 });
+    const green = new THREE.MeshStandardMaterial({ color: '#25834f', roughness: .45 });
+    const dark = new THREE.MeshStandardMaterial({ color: '#34261e', roughness: .48 });
+    const eye = new THREE.MeshStandardMaterial({ color: '#17110c', roughness: .18 });
 
-    function addMesh(geometry, material, position, scale) {
-      const mesh = new THREE.Mesh(geometry, material);
-      mesh.position.set(...position);
-      if (scale) mesh.scale.set(...scale);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      pivot.add(mesh);
-      return mesh;
+    function add(geometry, material, position, scale, parent = horse) {
+      const item = new THREE.Mesh(geometry, material);
+      item.position.set(...position);
+      if (scale) item.scale.set(...scale);
+      item.castShadow = true;
+      item.receiveShadow = true;
+      parent.add(item);
+      return item;
     }
-    function addTube(points, radius, material) {
+    function tube(points, radius, material) {
       const curve = new THREE.CatmullRomCurve3(points.map((point) => new THREE.Vector3(...point)));
-      return addMesh(new THREE.TubeGeometry(curve, 48, radius, 8, false), material, [0, 0, 0]);
+      return add(new THREE.TubeGeometry(curve, 32, radius, 8, false), material, [0, 0, 0]);
     }
-    function extrudedShape(pointsBuilder, material, depth = .42, bevel = .055) {
+    function profile(draw, material, depth = .44, bevel = .045, position = [0, 0, 0]) {
       const shape = new THREE.Shape();
-      pointsBuilder(shape);
-      const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: bevel, bevelThickness: bevel, curveSegments: 12 });
+      draw(shape);
+      const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSegments: 3, bevelSize: bevel, bevelThickness: bevel, curveSegments: 14 });
       geometry.translate(0, 0, -depth / 2);
-      return addMesh(geometry, material, [0, 0, 0]);
+      if (material.map && geometry.attributes.uv) {
+        const positions = geometry.attributes.position;
+        const uvs = geometry.attributes.uv;
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (let index = 0; index < positions.count; index++) {
+          minX = Math.min(minX, positions.getX(index));
+          minY = Math.min(minY, positions.getY(index));
+          maxX = Math.max(maxX, positions.getX(index));
+          maxY = Math.max(maxY, positions.getY(index));
+        }
+        for (let index = 0; index < positions.count; index++) {
+          uvs.setXY(index, (positions.getX(index) - minX) / (maxX - minX), (positions.getY(index) - minY) / (maxY - minY));
+        }
+        uvs.needsUpdate = true;
+      }
+      return add(geometry, material, position);
+    }
+    function makeLeg(x, z, phase, fore) {
+      const hip = new THREE.Group();
+      hip.position.set(x, -.06, z);
+      horse.add(hip);
+      const upperLength = fore ? .53 : .5;
+      add(new THREE.CylinderGeometry(.095, .155, upperLength, 18), ivory, [0, -upperLength / 2, 0], null, hip);
+      const knee = new THREE.Group();
+      knee.position.y = -upperLength;
+      hip.add(knee);
+      add(new THREE.SphereGeometry(.12, 18, 14), ivoryShade, [0, 0, 0], null, knee);
+      const lowerLength = .54;
+      add(new THREE.CylinderGeometry(.075, .105, lowerLength, 16), ivory, [0, -lowerLength / 2, 0], null, knee);
+      const hoof = add(new THREE.CylinderGeometry(.105, .15, .16, 16), dark, [.015, -lowerLength - .035, 0], null, knee);
+      hoof.rotation.z = -.05;
+      const band = add(new THREE.TorusGeometry(.09, .014, 6, 20), gold, [0, -lowerLength + .06, 0], null, knee);
+      band.rotation.x = Math.PI / 2;
+      legs.push({ hip, knee, phase, fore });
     }
 
-    // Paired curved rockers and their small carved supports.
-    [-.39, .39].forEach((z) => {
-      addTube([[-1.56, -1.22, z], [-1.3, -1.38, z], [-.62, -1.5, z], [0, -1.54, z], [.7, -1.49, z], [1.34, -1.35, z], [1.58, -1.18, z]], .085, darkWood);
-      addTube([[-1.48, -1.19, z + (z > 0 ? .02 : -.02)], [-.65, -1.44, z + (z > 0 ? .02 : -.02)], [.1, -1.47, z + (z > 0 ? .02 : -.02)], [1.48, -1.17, z + (z > 0 ? .02 : -.02)]], .018, brass);
-      addTube([[-.84, -.1, z], [-.8, -.68, z], [-.67, -1.36, z]], .045, wood);
-      addTube([[.78, -.07, z], [.81, -.69, z], [.72, -1.36, z]], .045, wood);
-    });
-
-    // Smooth turned legs, joint caps and dark wooden hooves.
-    function limb(a, b, r1, r2) {
-      const start = new THREE.Vector3(...a);
-      const end = new THREE.Vector3(...b);
-      const direction = new THREE.Vector3().subVectors(end, start);
-      const mesh = addMesh(new THREE.CylinderGeometry(r2, r1, direction.length(), 16, 1), wood, [0, 0, 0]);
-      mesh.position.copy(start).add(end).multiplyScalar(.5);
-      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
-      return mesh;
-    }
-    const legs = [
-      [[-.82, -.08, -.27], [-.92, -.67, -.3], [-.72, -1.18, -.3]],
-      [[-.7, -.12, .3], [-.92, -.66, .34], [-.78, -1.17, .34]],
-      [[.63, -.05, -.29], [.84, -.66, -.31], [.71, -1.17, -.31]],
-      [[.72, -.1, .31], [.94, -.65, .34], [.83, -1.15, .34]]
-    ];
-    legs.forEach(([shoulder, knee, hoof]) => {
-      limb(shoulder, knee, .16, .12);
-      limb(knee, hoof, .12, .085);
-      addMesh(new THREE.SphereGeometry(.135, 16, 12), darkWood, knee);
-      const foot = addMesh(new THREE.CylinderGeometry(.13, .16, .16, 16), maneMaterial, [hoof[0], hoof[1] - .03, hoof[2]]);
-      foot.rotation.z = -.05;
-    });
-
-    const body = addMesh(new THREE.SphereGeometry(1, 48, 32), wood, [-.02, .12, 0], [1.28, .56, .43]);
-    body.rotation.z = -.025;
-    addMesh(new THREE.SphereGeometry(.45, 32, 20), wood, [-.82, .22, 0], [.6, .53, .42]);
-
-    // A single beveled neck/head profile gives the toy a carved silhouette.
-    extrudedShape((shape) => {
-      shape.moveTo(-.35, -.18);
-      shape.bezierCurveTo(-.12, .26, .18, .72, .34, 1.13);
-      shape.bezierCurveTo(.48, 1.53, .68, 1.82, 1.02, 1.9);
-      shape.bezierCurveTo(1.25, 1.96, 1.4, 1.79, 1.47, 1.62);
-      shape.lineTo(1.82, 1.57);
-      shape.bezierCurveTo(2.02, 1.54, 2.14, 1.42, 2.07, 1.3);
-      shape.bezierCurveTo(1.99, 1.16, 1.76, 1.13, 1.53, 1.18);
-      shape.bezierCurveTo(1.27, 1.21, 1.12, 1.04, 1.02, .82);
-      shape.lineTo(.7, .02);
+    // The carved ivory body and the far pair of slender wooden legs.
+    makeLeg(-.72, -.25, 0, false);
+    makeLeg(.63, -.25, Math.PI, true);
+    const body = add(new THREE.SphereGeometry(1, 48, 32), ivory, [-.04, .4, 0], [1.23, .58, .43]);
+    body.rotation.z = -.035;
+    add(new THREE.SphereGeometry(.42, 32, 24), ivory, [-.78, .39, 0], [.65, .54, .39]);
+    profile((shape) => {
+      shape.moveTo(-.34, -.2);
+      shape.bezierCurveTo(-.08, .28, .22, .68, .4, 1.08);
+      shape.bezierCurveTo(.58, 1.48, .73, 1.83, 1.02, 1.92);
+      shape.bezierCurveTo(1.28, 1.99, 1.44, 1.79, 1.47, 1.57);
+      shape.lineTo(1.83, 1.54);
+      shape.bezierCurveTo(2.02, 1.52, 2.15, 1.39, 2.04, 1.27);
+      shape.bezierCurveTo(1.91, 1.14, 1.69, 1.16, 1.48, 1.19);
+      shape.bezierCurveTo(1.23, 1.21, 1.11, .99, .99, .75);
+      shape.lineTo(.67, -.02);
       shape.closePath();
-    }, wood, .55, .065).position.set(.3, .12, 0);
-    // Cheek, muzzle and alert carved ears.
-    addMesh(new THREE.SphereGeometry(.27, 28, 20), wood, [1.73, 1.43, .015], [.38, .2, .32]);
-    extrudedShape((shape) => { shape.moveTo(0, 0); shape.quadraticCurveTo(.12, .55, .42, .8); shape.quadraticCurveTo(.48, .52, .27, .06); shape.closePath(); }, wood, .15, .018).position.set(1.03, 1.84, -.03);
-    extrudedShape((shape) => { shape.moveTo(0, 0); shape.quadraticCurveTo(.02, .48, .25, .7); shape.quadraticCurveTo(.37, .42, .21, .02); shape.closePath(); }, darkWood, .12, .014).position.set(.8, 1.88, .2);
-    addMesh(new THREE.SphereGeometry(.055, 16, 12), eyeMaterial, [1.47, 1.59, .285]);
-    addMesh(new THREE.SphereGeometry(.018, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffe0ae' }), [1.485, 1.61, .33]);
-    addTube([[-1.02, .42, 0], [-1.34, .55, 0], [-1.52, .33, 0], [-1.32, .05, 0]], .075, maneMaterial);
+    }, ivory, .5, .055, [.28, .38, 0]);
 
-    // Carved mane ridges, wood grain marks, saddle and brass tack.
-    for (let index = 0; index < 6; index++) {
-      const startX = .45 + index * .075;
-      addTube([[startX, 1.0 + index * .12, .3], [startX + .12, 1.24 + index * .1, .31], [startX + .25, 1.43 + index * .08, .28]], .024, brass);
-    }
-    addMesh(new THREE.SphereGeometry(.55, 32, 18), leather, [-.03, .62, .01], [.83, .17, .46]).rotation.z = -.08;
-    addTube([[-.83, .64, .31], [-.35, .72, .42], [.28, .65, .31]], .022, brass);
-    addTube([[-1.02, .2, .34], [-.55, .4, .44], [0, .44, .45], [.6, .28, .36]], .012, brass);
-    addMesh(new THREE.TorusGeometry(.15, .025, 8, 24), brass, [.44, .36, .45], [1, .75, .5]).rotation.z = -.3;
+    // Tail, upright ears, muzzle and the small red-and-gold bridle.
+    tube([[-1.02, .55, 0], [-1.34, .66, 0], [-1.48, .44, 0], [-1.32, .16, 0]], .075, ivoryShade);
+    profile((shape) => { shape.moveTo(0, 0); shape.quadraticCurveTo(.1, .47, .37, .75); shape.quadraticCurveTo(.46, .47, .25, .02); shape.closePath(); }, ivoryShade, .12, .018, [.88, 2.18, -.05]);
+    profile((shape) => { shape.moveTo(0, 0); shape.quadraticCurveTo(.04, .39, .28, .61); shape.quadraticCurveTo(.37, .38, .21, .02); shape.closePath(); }, ivory, .11, .016, [.7, 2.22, .2]);
+    add(new THREE.SphereGeometry(.24, 28, 20), ivory, [1.95, 1.78, .02], [.43, .22, .3]);
+    add(new THREE.SphereGeometry(.052, 16, 12), eye, [1.55, 1.96, .265]);
+    add(new THREE.SphereGeometry(.018, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff1c8' }), [1.565, 1.98, .302]);
+    tube([[1.18, 1.93, .275], [1.53, 2.05, .28], [1.87, 1.89, .25], [2.07, 1.72, .19]], .025, red);
+    tube([[1.18, 1.89, .29], [1.53, 2.01, .295], [1.87, 1.85, .26]], .012, goldLight);
+    add(new THREE.SphereGeometry(.06, 16, 12), red, [1.18, 1.9, .3]);
+    add(new THREE.SphereGeometry(.047, 16, 12), goldLight, [1.26, 1.92, .32]);
+    add(new THREE.SphereGeometry(.05, 16, 12), red, [2.04, 1.75, .22]);
 
-    // The near-side wood grain is intentionally subtle, like varnished timber.
-    for (let line = 0; line < 7; line++) {
-      const y = .12 + (line - 3) * .105;
-      addTube([[-.9, y, .389], [-.48, y + .04, .414], [0, y + .02, .43], [.47, y - .04, .395]], .008, brass);
+    // Hand-painted blue saddle cloth, with repeating Indian folk flowers and gold edging.
+    const clothCanvas = document.createElement('canvas');
+    clothCanvas.width = 512;
+    clothCanvas.height = 384;
+    const ctx = clothCanvas.getContext('2d');
+    ctx.fillStyle = '#124568';
+    ctx.fillRect(0, 0, 512, 384);
+    ctx.strokeStyle = '#f3c94f';
+    ctx.lineWidth = 15;
+    ctx.strokeRect(12, 12, 488, 360);
+    ctx.strokeStyle = '#d84939';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(31, 30, 450, 324);
+    const flowerColors = ['#e84a3c', '#eec849', '#3caa72'];
+    for (let row = 0; row < 3; row++) for (let col = 0; col < 4; col++) {
+      const x = 82 + col * 116;
+      const y = 82 + row * 108;
+      ctx.save();
+      ctx.translate(x, y);
+      for (let petal = 0; petal < 8; petal++) {
+        ctx.rotate(Math.PI / 4);
+        ctx.beginPath();
+        ctx.ellipse(0, -23, 10, 20, 0, 0, Math.PI * 2);
+        ctx.fillStyle = flowerColors[(row + col) % flowerColors.length];
+        ctx.fill();
+        ctx.strokeStyle = '#ffe79a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fillStyle = '#f6d258';
+      ctx.fill();
+      ctx.restore();
     }
-    return pivot;
+    const clothTexture = new THREE.CanvasTexture(clothCanvas);
+    clothTexture.colorSpace = THREE.SRGBColorSpace;
+    clothTexture.anisotropy = 4;
+    const clothMaterial = new THREE.MeshPhysicalMaterial({ map: clothTexture, roughness: .42, clearcoat: .35, side: THREE.DoubleSide });
+    profile((shape) => {
+      shape.moveTo(-1.02, .66);
+      shape.quadraticCurveTo(-.4, .86, .37, .72);
+      shape.lineTo(.62, .52);
+      shape.lineTo(.55, -.28);
+      shape.quadraticCurveTo(.2, -.44, -.16, -.37);
+      shape.lineTo(-.78, -.3);
+      shape.lineTo(-1.06, .08);
+      shape.closePath();
+    }, clothMaterial, .035, .012, [0, .37, .445]);
+    tube([[-1.03, 1.03, .47], [-.5, 1.16, .47], [.18, 1.08, .47], [.57, .89, .47], [.52, .11, .47], [.1, -.02, .47], [-.77, .07, .47], [-1.03, .45, .47], [-1.03, 1.03, .47]], .024, goldLight);
+    function rosette(x, y, material) {
+      for (let petal = 0; petal < 6; petal++) {
+        const angle = petal * Math.PI / 3;
+        const bead = add(new THREE.SphereGeometry(.055, 12, 10), material, [x + Math.cos(angle) * .09, y + Math.sin(angle) * .09, .49], [.72, 1.5, .35]);
+        bead.rotation.z = angle;
+      }
+      add(new THREE.SphereGeometry(.045, 12, 10), goldLight, [x, y, .51]);
+    }
+    rosette(-.62, .73, red);
+    rosette(-.08, .58, gold);
+    rosette(.34, .68, green);
+    add(new THREE.SphereGeometry(.14, 20, 14), red, [-.98, .84, .5], [.8, 1.05, .45]);
+    add(new THREE.SphereGeometry(.085, 18, 12), goldLight, [-.98, .84, .57]);
+
+    // Textured yellow-gold mane and painted neck rosette.
+    for (let strand = 0; strand < 8; strand++) {
+      const x = .63 + strand * .063;
+      const y = 1.26 + strand * .095;
+      tube([[x, y, .29], [x + .12, y + .19, .31], [x + .22, y + .37, .25]], .018, strand % 2 ? goldLight : gold);
+    }
+    add(new THREE.SphereGeometry(.14, 24, 18), red, [.46, .74, .45], [.78, 1.12, .4]);
+    add(new THREE.SphereGeometry(.07, 16, 12), goldLight, [.46, .74, .51]);
+
+    // Near-side legs are layered in front of the folk-art cloth.
+    makeLeg(-.72, .28, Math.PI, false);
+    makeLeg(.63, .28, 0, true);
+    horse.userData.legs = legs;
+    return horse;
   }
 
   function createThreeScene(THREE) {
     const width = Math.max(1, stage.clientWidth);
     const height = Math.max(1, stage.clientHeight);
+    const aspect = width / height;
+    const portrait = aspect < .8;
+    cameraStartZ = portrait ? 14.5 : 9.4;
+    travelStart = portrait ? -2.1 : -6.4;
+    travelEnd = portrait ? 2.1 : 6.4;
+    trackingRatio = portrait ? .35 : .4;
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: window.innerWidth > 600, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 600 ? 1.25 : 1.6));
     renderer.setSize(width, height, false);
@@ -305,39 +376,51 @@
     host.replaceChildren(renderer.domElement);
 
     scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2('#0b0806', .045);
+    scene.fog = new THREE.FogExp2('#191108', .035);
     camera = new THREE.PerspectiveCamera(35, width / height, .1, 50);
-    camera.position.set(0, 1.7, 8.8);
-    camera.lookAt(0, .42, 0);
-    scene.add(new THREE.HemisphereLight('#805b38', '#100b08', .62));
-    const warmLight = new THREE.PointLight('#ffbf66', 8, 12, 1.6);
-    warmLight.position.set(-1.5, 3.5, 3.2);
+    camera.position.set(0, 1.35, cameraStartZ);
+    camera.lookAt(0, .55, 0);
+    scene.add(new THREE.HemisphereLight('#f0d4a0', '#21170e', .92));
+    const warmLight = new THREE.PointLight('#ffcf7b', 12, 16, 1.45);
+    warmLight.position.set(-1.5, 3.8, 3.5);
     scene.add(warmLight);
-    spotlight = new THREE.SpotLight('#ffd596', 42, 18, Math.PI / 5, .62, 1.2);
-    spotlight.position.set(1.5, 6.3, 4.4);
+    spotlight = new THREE.SpotLight('#ffe0a0', 48, 20, Math.PI / 4.7, .62, 1.1);
+    spotlight.position.set(1, 6.2, 4.8);
     spotlight.target.position.set(0, .25, 0);
     spotlight.castShadow = true;
     spotlight.shadow.mapSize.set(512, 512);
     spotlight.shadow.camera.near = .5;
     spotlight.shadow.camera.far = 14;
     scene.add(spotlight, spotlight.target);
-    const rim = new THREE.DirectionalLight('#d8924a', 1.25);
-    rim.position.set(-4, 3, -2);
+    const rim = new THREE.DirectionalLight('#f1b766', 1.6);
+    rim.position.set(-4, 3.5, -2);
     scene.add(rim);
 
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: '#100c09', roughness: .95, metalness: .02 }));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: '#21180f', roughness: .86, metalness: .03 }));
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -1.13;
     floor.receiveShadow = true;
     scene.add(floor);
-    const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.5, 48), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: .47 }));
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.position.set(0, -1.115, 0);
-    shadow.scale.set(1.5, .36, 1);
-    scene.add(shadow);
+    groundShadow = new THREE.Mesh(new THREE.CircleGeometry(1.5, 48), new THREE.MeshBasicMaterial({ color: '#080604', transparent: true, opacity: .58 }));
+    groundShadow.rotation.x = -Math.PI / 2;
+    groundShadow.position.set(travelStart, -1.12, 0);
+    groundShadow.scale.set(1.5, .3, 1);
+    scene.add(groundShadow);
 
     horse = createHorse(THREE);
-    horse.position.set(-3.7, .18, 0);
+    horse.position.set(travelStart, .06, 0);
+    horse.scale.setScalar(portrait ? 1.03 : 1.14);
+    const fadeMaterials = new Set();
+    horse.traverse((object) => {
+      if (!object.material) return;
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      materials.forEach((material) => {
+        material.transparent = true;
+        material.opacity = 0;
+        fadeMaterials.add(material);
+      });
+    });
+    horse.userData.fadeMaterials = [...fadeMaterials];
     scene.add(horse);
 
     const count = window.innerWidth < 600 ? 100 : 180;
@@ -358,6 +441,8 @@
       const nextHeight = Math.max(1, stage.clientHeight);
       renderer.setSize(nextWidth, nextHeight, false);
       camera.aspect = nextWidth / nextHeight;
+      cameraStartZ = camera.aspect < .8 ? 14.5 : 9.4;
+      camera.position.z = cameraStartZ;
       camera.updateProjectionMatrix();
     });
     resizeObserver.observe(stage);
@@ -370,27 +455,49 @@
       createThreeScene(THREE);
     } catch (error) {
       // A handcrafted SVG scene remains visible if WebGL or the library is unavailable.
-      console.info('Using the built-in rocking horse scene.', error);
+      console.info('Using the built-in folk-art horse scene.', error);
     }
   }
 
   function animate(now) {
     if (cleaned) return;
     const elapsed = now - sequenceStart;
+    const progress = smooth(elapsed / 10000);
+    const gait = elapsed * Math.PI * 2 / 1700;
+    const walkAmount = 1 - smooth((elapsed - 10000) / 1150);
+    const horseX = travelStart + (travelEnd - travelStart) * progress;
+    const fallbackTravel = (progress - .5) * stage.clientWidth * .72;
+    fallback.style.setProperty('--walk-x', `${fallbackTravel}px`);
+    fallbackLegs.forEach((leg, index) => {
+      const phase = [0, Math.PI, Math.PI, 0][index] || 0;
+      const swing = Math.sin(gait + phase);
+      leg.setAttribute('transform', `rotate(${swing * 15 * walkAmount} 0 0)`);
+    });
+    fallbackFigure.setAttribute('transform', `translate(0 ${-Math.abs(Math.sin(gait * 2)) * 2 * walkAmount})`);
     if (horse) {
-      const arrival = smooth((elapsed - 450) / 2700);
-      horse.position.x = -3.7 + arrival * 3.7;
-      horse.rotation.z = Math.sin(elapsed * .00165) * .026 * Math.min(1, arrival * 1.8);
-      horse.position.y = .18 + Math.sin(elapsed * .0033) * .018;
+      const arrival = smooth(elapsed / 1050);
+      horse.position.x = horseX;
+      horse.position.y = .06 + Math.abs(Math.sin(gait * 2)) * .024 * walkAmount;
+      horse.userData.legs.forEach((leg) => {
+        const swing = Math.sin(gait + leg.phase);
+        leg.hip.rotation.z = swing * (leg.fore ? .34 : .3) * walkAmount;
+        leg.knee.rotation.z = Math.max(0, -swing) * .58 * walkAmount;
+      });
+      horse.userData.fadeMaterials.forEach((material) => { material.opacity = arrival; });
+      if (groundShadow) {
+        groundShadow.position.x = horseX;
+        groundShadow.material.opacity = .58 * arrival;
+      }
     }
     if (camera) {
-      const zoom = smooth(elapsed / 7600);
-      camera.position.z = 8.8 - zoom * 1.4;
-      camera.position.x = Math.sin(elapsed * .00018) * .11;
-      camera.position.y = 1.7 + Math.sin(elapsed * .00022) * .045;
-      camera.lookAt(0, .42, 0);
+      const zoom = smooth(elapsed / 10000);
+      const trackX = horseX * trackingRatio;
+      camera.position.z = cameraStartZ - zoom * (cameraStartZ > 10 ? .55 : .8);
+      camera.position.x = trackX;
+      camera.position.y = 1.35 + Math.sin(elapsed * .00016) * .025;
+      camera.lookAt(trackX, .48, 0);
     }
-    if (spotlight) spotlight.intensity = 28 + smooth((elapsed - 300) / 2400) * 16;
+    if (spotlight) spotlight.intensity = 28 + smooth(elapsed / 2200) * 18;
     if (dustPoints && dustPositions) {
       const array = dustPoints.geometry.attributes.position.array;
       for (let index = 1; index < array.length; index += 3) {

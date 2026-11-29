@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -26,49 +26,40 @@
       </div>
     </header>
 
-    <section class="horse-stage" id="horseStage" aria-label="A wooden rocking horse appears in a warm cinematic scene">
+    <section class="horse-stage" id="horseStage" aria-label="A hand-painted Indian wooden horse walking slowly through warm light">
       <div class="stage-haze"></div><div class="floor-shadow"></div>
       <div class="fallback-horse" id="fallbackHorse" aria-hidden="true">
         <svg viewBox="0 0 920 600" role="presentation" focusable="false">
-          <defs>
-            <linearGradient id="wood" x1="0" y1="0" x2="1" y2=".82"><stop stop-color="#f1c985"/><stop offset=".22" stop-color="#b8783d"/><stop offset=".47" stop-color="#814923"/><stop offset=".68" stop-color="#c48948"/><stop offset="1" stop-color="#53301e"/></linearGradient>
-            <linearGradient id="woodLight" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e4b873"/><stop offset=".45" stop-color="#a86735"/><stop offset="1" stop-color="#4d2c1d"/></linearGradient>
-            <linearGradient id="saddle" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7e3030"/><stop offset="1" stop-color="#32191b"/></linearGradient>
-            <radialGradient id="shine"><stop stop-color="#ffdf9e" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf7b" stop-opacity="0"/></radialGradient>
-            <filter id="softShadow" x="-40%" y="-40%" width="180%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
-            <filter id="woodGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-          </defs>
-          <ellipse cx="482" cy="520" rx="305" ry="31" fill="#100a07" opacity=".68" filter="url(#softShadow)"/>
-          <g class="fallback-rocking">
-            <g fill="none" stroke="#38251b" stroke-width="27" stroke-linecap="round"><path d="M172 455 Q465 531 768 455"/><path d="M196 469 Q469 540 743 469" stroke="#b37940" stroke-width="7" opacity=".85"/></g>
-            <g fill="url(#woodLight)" stroke="#412619" stroke-width="8" stroke-linejoin="round">
-              <path d="M315 347 Q300 408 287 457 Q283 472 298 478 L331 478 Q344 472 341 458 L356 392Z"/>
-              <path d="M398 362 Q414 416 423 461 Q427 476 445 476 L470 473 Q480 468 472 454 L455 375Z"/>
-              <path d="M563 352 Q552 405 548 455 Q547 472 565 476 L592 476 Q606 471 598 455 L603 377Z"/>
-              <path d="M633 331 Q662 386 681 440 Q689 457 707 450 L729 439 Q738 430 724 416 L677 330Z"/>
-            </g>
-            <path d="M285 316 Q321 250 435 243 Q540 232 631 281 Q662 298 660 330 Q645 371 562 379 Q448 401 344 370 Q289 352 285 316Z" fill="url(#wood)" stroke="#462a1b" stroke-width="9"/>
-            <path d="M389 268 Q422 211 444 148 Q457 103 501 95 Q542 88 563 113 L585 137 Q606 153 643 149 Q680 146 705 169 Q724 187 712 205 Q700 220 671 216 L630 206 Q604 207 596 232 L579 291 Q522 286 470 301Z" fill="url(#woodLight)" stroke="#462a1b" stroke-width="10" stroke-linejoin="round"/>
-            <path d="M638 148 Q656 106 681 87 Q695 79 703 97 L711 144 Q742 145 762 162 Q780 177 766 191 Q751 204 717 201 L682 194Z" fill="url(#wood)" stroke="#462a1b" stroke-width="9" stroke-linejoin="round"/>
-            <path d="M746 163 Q788 153 807 171 Q821 184 808 194 Q788 203 758 192Z" fill="url(#woodLight)" stroke="#462a1b" stroke-width="7"/>
-            <path d="M686 90 Q693 60 710 48 Q722 43 725 58 L720 103" fill="url(#woodLight)" stroke="#462a1b" stroke-width="8" stroke-linejoin="round"/>
-            <path d="M583 135 Q568 97 588 75 Q602 64 604 88 L609 132" fill="url(#woodLight)" stroke="#462a1b" stroke-width="8" stroke-linejoin="round"/>
-            <path d="M418 260 Q451 229 479 188 Q506 147 557 127 Q572 125 573 144 Q554 164 543 185 Q526 233 509 283Z" fill="#462a1b" opacity=".9"/>
-            <path d="M413 257 Q455 222 485 174 M429 266 Q474 223 500 187 M446 274 Q482 243 515 206 M464 280 Q502 250 528 216" fill="none" stroke="#c38c51" stroke-width="7" stroke-linecap="round" opacity=".76"/>
-            <path d="M297 290 Q250 272 229 298 Q218 313 239 329 L296 341" fill="url(#woodLight)" stroke="#462a1b" stroke-width="8"/>
-            <path d="M421 269 Q470 246 521 254 Q550 258 573 276 L560 299 Q493 289 434 310Z" fill="url(#saddle)" stroke="#2c1718" stroke-width="7"/>
-            <path d="M420 266 Q483 245 542 259" fill="none" stroke="#d8ad6a" stroke-width="6"/>
-            <path d="M674 154 Q699 163 722 169 M682 196 Q714 202 739 193" fill="none" stroke="#603522" stroke-width="6" stroke-linecap="round" opacity=".85"/>
-            <ellipse cx="704" cy="159" rx="7" ry="9" fill="#170f0c"/><circle cx="706" cy="156" r="2.5" fill="#ffe2ac"/>
-            <path d="M789 178 Q799 177 804 182" fill="none" stroke="#392216" stroke-width="4" stroke-linecap="round"/>
-            <path d="M351 284 Q451 270 541 295 M319 318 Q417 348 520 330 M386 365 Q455 381 538 361 M480 103 Q521 101 550 124 M482 125 Q516 134 539 148 M588 316 Q618 317 641 306" fill="none" stroke="#f0c782" stroke-width="4" opacity=".36"/>
-            <path d="M328 398 Q320 437 314 457 M437 399 Q448 437 450 455 M570 398 Q565 435 568 454 M650 371 Q680 410 697 433" fill="none" stroke="#f0c782" stroke-width="3" opacity=".42"/>
-            <g fill="#c89452" stroke="#4a2c1d" stroke-width="5"><circle cx="325" cy="472" r="10"/><circle cx="452" cy="471" r="10"/><circle cx="579" cy="472" r="10"/><circle cx="705" cy="443" r="10"/></g>
-          </g>
-        </svg>
+ <defs>
+  <linearGradient id="ivoryPaint" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffef1"/><stop offset=".5" stop-color="#eee8d9"/><stop offset="1" stop-color="#b5a990"/></linearGradient>
+  <linearGradient id="goldMane" x1="0" y1="0" x2="1" y2=".5"><stop stop-color="#fff0a3"/><stop offset=".5" stop-color="#dc9d34"/><stop offset="1" stop-color="#8e5724"/></linearGradient>
+  <pattern id="folkCloth" width="76" height="64" patternUnits="userSpaceOnUse"><rect width="76" height="64" fill="#164669"/><path d="M0 5H76M0 59H76" stroke="#f4c64f" stroke-width="4"/><g transform="translate(25 32)"><circle r="6" fill="#f4c64f"/><path d="M0-16Q8-9 0-5Q-8-9 0-16M16 0Q9 8 5 0Q9-8 16 0M0 16Q-8 9 0 5Q8 9 0 16M-16 0Q-9-8-5 0Q-9 8-16 0" fill="#df473c" stroke="#fff0a2" stroke-width="2"/></g><g transform="translate(64 32)"><circle r="6" fill="#49a878"/><path d="M0-15Q8-8 0-5Q-8-8 0-15M15 0Q8 8 5 0Q8-8 15 0M0 15Q-8 8 0 5Q8 8 0 15M-15 0Q-8-8-5 0Q-8 8-15 0" fill="#f5c84d" stroke="#fff0a2" stroke-width="2"/></g></pattern>
+  <filter id="softShadow"><feGaussianBlur stdDeviation="14"/></filter>
+ </defs>
+ <ellipse cx="465" cy="505" rx="255" ry="26" fill="#100a07" opacity=".72" filter="url(#softShadow)"/>
+ <g class="horse-figure">
+  <g transform="translate(350 318)"><g class="walk-leg far-hind"><path d="M0 0Q-14 55-4 94L-14 146Q-4 158 12 148L24 96Q30 54 18 8Z" fill="#ddd6c6" stroke="#5e594f" stroke-width="7"/><path d="M-15 146Q0 139 19 147L18 162Q2 171-15 161Z" fill="#342821"/></g></g>
+  <g transform="translate(520 311)"><g class="walk-leg far-fore"><path d="M0 0Q15 54 8 96L28 145Q40 154 50 143L31 94Q30 51 18 4Z" fill="#ddd6c6" stroke="#5e594f" stroke-width="7"/><path d="M27 143Q41 136 57 143L60 158Q45 170 29 160Z" fill="#342821"/></g></g>
+  <path d="M285 259Q239 242 220 273Q211 292 245 307L296 322Z" fill="url(#ivoryPaint)" stroke="#756b5d" stroke-width="8"/>
+  <path d="M285 251Q319 210 406 214Q480 211 540 253Q574 279 552 317Q528 353 451 365Q356 376 295 338Q260 313 285 251Z" fill="url(#ivoryPaint)" stroke="#756b5d" stroke-width="9"/>
+  <path d="M428 252Q469 228 493 189L531 118Q548 91 577 91Q603 92 618 111Q635 131 660 133L690 136Q707 140 707 155Q704 172 682 175L652 176Q624 178 609 200L583 260Q550 293 508 297Z" fill="url(#ivoryPaint)" stroke="#756b5d" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M619 117Q636 86 659 75Q675 70 679 88L677 126Q705 127 725 140Q745 153 735 169Q727 181 702 176L673 171L644 160Z" fill="url(#ivoryPaint)" stroke="#756b5d" stroke-width="8"/>
+  <path d="M724 145Q754 139 775 151Q789 160 778 172Q765 182 733 171Z" fill="#e9e1d1" stroke="#756b5d" stroke-width="7"/>
+  <path d="M648 83Q657 54 673 43Q686 41 686 58L680 97M587 113Q579 79 595 60Q607 52 611 72L612 120" fill="#f6f0df" stroke="#756d60" stroke-width="7"/>
+  <path d="M501 250Q518 211 527 167Q532 132 554 111Q569 99 579 113Q587 125 574 144Q561 167 560 197L551 269Z" fill="url(#goldMane)" stroke="#9b6829" stroke-width="5"/>
+  <path d="M508 243Q531 221 535 183M519 250Q542 222 545 190M530 257Q551 233 558 207M539 264Q565 238 572 214M548 266Q568 251 579 233" fill="none" stroke="#fff0a2" stroke-width="6" stroke-linecap="round"/>
+  <path d="M314 253Q361 230 414 237Q475 240 524 267L514 337Q463 360 396 358Q339 354 306 327Z" fill="url(#folkCloth)" stroke="#e4b947" stroke-width="9"/>
+  <path d="M319 261Q365 240 414 246Q467 248 516 273M312 320Q365 348 414 347Q470 347 519 326" fill="none" stroke="#f4d575" stroke-width="4"/>
+  <path d="M415 229Q465 215 509 241L501 260Q456 238 414 249Z" fill="#a9322d" stroke="#8a3a22" stroke-width="5"/><path d="M422 233Q463 223 504 243" fill="none" stroke="#f5cf65" stroke-width="5"/>
+  <path d="M642 136Q680 144 722 151M650 169Q679 180 710 173" fill="none" stroke="#b52e2a" stroke-width="6" stroke-linecap="round"/><path d="M645 135Q680 143 722 151" fill="none" stroke="#f3bd45" stroke-width="2"/>
+  <ellipse cx="697" cy="142" rx="6" ry="8" fill="#17120e"/><circle cx="699" cy="140" r="2.5" fill="#fff0c8"/><circle cx="742" cy="156" r="6" fill="#bb3027"/><circle cx="755" cy="157" r="4" fill="#f4c44e"/>
+  <g transform="translate(365 318)"><g class="walk-leg near-hind"><path d="M0 0Q-7 53 4 91L-7 145Q3 158 20 148L40 94Q46 53 32 8Z" fill="url(#ivoryPaint)" stroke="#5e594f" stroke-width="8"/><path d="M-8 145Q8 138 27 146L26 161Q10 170-8 160Z" fill="#342821"/></g></g>
+  <g transform="translate(510 320)"><g class="walk-leg near-fore"><path d="M0 0Q14 54 2 97L15 146Q28 157 42 145L34 94Q43 55 28 8Z" fill="url(#ivoryPaint)" stroke="#5e594f" stroke-width="8"/><path d="M14 146Q30 138 48 146L50 161Q34 172 16 161Z" fill="#342821"/></g></g>
+ </g>
+</svg>
       </div>
       <div class="three-host" id="threeHost" aria-hidden="true"></div>
-      <p class="scene-caption" id="sceneCaption">A little something made just for you</p>
+      <div class="wait-overlay" id="waitOverlay" role="status" aria-live="polite"><div class="wait-card"><span class="wait-heart" aria-hidden="true">♥</span><p class="wait-title">Just a little moment... <span>❤️</span></p><p class="wait-copy">Preparing something special for you!</p><span class="loading-ring" aria-hidden="true"></span></div></div>
     </section>
 
     <section class="final-message" id="finalMessage" aria-live="polite" hidden>
