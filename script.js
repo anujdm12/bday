@@ -2,6 +2,11 @@
   const envelope = document.querySelector('.envelope');
   const openBtn = document.getElementById('openBtn');
   const birthday = document.getElementById('birthday');
+  const topbar = document.querySelector('.topbar');
+  const sceneScroller = document.querySelector('.app-shell > main');
+  sceneScroller.addEventListener('scroll', () => {
+    topbar.classList.toggle('scrolled-away', sceneScroller.scrollTop > 48);
+  }, { passive: true });
   openBtn.addEventListener('click', () => {
     envelope.classList.add('open');
     openBtn.disabled = true;
