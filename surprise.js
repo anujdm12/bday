@@ -12,6 +12,7 @@
   const soundLabel = document.getElementById('soundLabel');
   const volumeSlider = document.getElementById('volumeSlider');
   const horseBgm = document.getElementById('horseBgm');
+  const messageRevealMs = 12000;
   const walkDurationMs = 30000;
   let timers = [];
   let animationFrame = 0;
@@ -99,6 +100,9 @@
 
   function finishWalkingSequence() {
     cinema.classList.add('walk-paused');
+  }
+
+  function beginMessageReveal() {
     stage.classList.add('message-mode');
     revealMessage();
   }
@@ -117,6 +121,7 @@
     fallbackLegs.forEach((leg) => leg.setAttribute('transform', 'rotate(0 0 0)'));
     later(() => cinema.classList.add('warmth'), 180);
     later(() => cinema.classList.add('horse-entered'), 650);
+    later(beginMessageReveal, messageRevealMs);
     later(finishWalkingSequence, walkDurationMs);
   }
 
