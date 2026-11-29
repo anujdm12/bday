@@ -52,12 +52,9 @@
   const letterMount = document.getElementById('letterMount');
   let birthdayScrollPosition = 0;
   function showLetterPage() {
-    const originalLetter = document.querySelector('#letter .letter-paper');
-    const letterCopy = originalLetter.cloneNode(true);
-    letterCopy.removeAttribute('id');
-    letterCopy.classList.remove('reveal', 'visible');
-    letterCopy.querySelectorAll('.letter-content p').forEach((paragraph) => paragraph.classList.remove('shown'));
-    letterMount.replaceChildren(letterCopy);
+    const letterPaper = letterMount.querySelector('.letter-paper');
+    letterPaper.classList.remove('reveal', 'visible');
+    letterPaper.querySelectorAll('.letter-content p').forEach((paragraph) => paragraph.classList.remove('shown'));
     birthdayScrollPosition = mainScroller.scrollTop;
     letterPage.hidden = false;
     appShell.classList.add('letter-mode');
@@ -65,7 +62,7 @@
     window.history.pushState({ birthdayLetter: true }, '', '#letter-reveal');
     requestAnimationFrame(() => {
       letterPage.classList.add('entered');
-      letterCopy.querySelectorAll('.letter-content p').forEach((paragraph, index) => {
+      letterPaper.querySelectorAll('.letter-content p').forEach((paragraph, index) => {
         window.setTimeout(() => paragraph.classList.add('shown'), 180 + index * 360);
       });
     });
