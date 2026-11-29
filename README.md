@@ -12,4 +12,4 @@ The site is static and can be hosted by any static web host. Upload `index.html`
 
 ## Photos and music
 
-Choose a photo in any scrapbook frame to preview it in that frame for the current browser session. The selection stays on the device and is not uploaded. Opening the gift starts the supplied song; a pause control appears while it plays. Music does not autoplay on page load.
+Choose a photo in any scrapbook frame to preview it in that frame for the current browser session. The selection stays on the device and is not uploaded. Opening the gift starts the supplied song and opens the letter on its own app-like screen; a pause control appears while it plays. Music does not autoplay on page load.

@@ -46,14 +46,47 @@
 
   const giftBtn = document.getElementById('giftBtn');
   const finalSection = document.getElementById('final');
+  const appShell = document.getElementById('appShell');
+  const mainScroller = document.querySelector('.app-shell > main');
+  const letterPage = document.getElementById('letterRevealPage');
+  const letterMount = document.getElementById('letterMount');
+  let birthdayScrollPosition = 0;
+  function showLetterPage() {
+    const originalLetter = document.querySelector('#letter .letter-paper');
+    const letterCopy = originalLetter.cloneNode(true);
+    letterCopy.removeAttribute('id');
+    letterCopy.classList.remove('reveal', 'visible');
+    letterCopy.querySelectorAll('.letter-content p').forEach((paragraph) => paragraph.classList.remove('shown'));
+    letterMount.replaceChildren(letterCopy);
+    birthdayScrollPosition = mainScroller.scrollTop;
+    letterPage.hidden = false;
+    appShell.classList.add('letter-mode');
+    mainScroller.scrollTop = 0;
+    window.history.pushState({ birthdayLetter: true }, '', '#letter-reveal');
+    requestAnimationFrame(() => {
+      letterPage.classList.add('entered');
+      letterCopy.querySelectorAll('.letter-content p').forEach((paragraph, index) => {
+        window.setTimeout(() => paragraph.classList.add('shown'), 180 + index * 360);
+      });
+    });
+  }
+  function closeLetterPage() {
+    if (!appShell.classList.contains('letter-mode')) return;
+    appShell.classList.remove('letter-mode');
+    letterPage.classList.remove('entered');
+    letterPage.hidden = true;
+    mainScroller.scrollTop = birthdayScrollPosition;
+  }
+  document.getElementById('backToBirthday').addEventListener('click', () => window.history.back());
+  window.addEventListener('popstate', closeLetterPage);
   giftBtn.addEventListener('click', () => {
-    const opened = finalSection.classList.toggle('opened');
-    giftBtn.setAttribute('aria-expanded', String(opened));
-    giftBtn.querySelector('.gift-hint').textContent = opened ? 'a little love, just for you ♡' : 'tap to open ♡';
-    if (opened) {
-      startBirthdaySong();
-      celebrate(65);
-    }
+    if (finalSection.classList.contains('opened')) return;
+    finalSection.classList.add('opened');
+    giftBtn.setAttribute('aria-expanded', 'true');
+    giftBtn.querySelector('.gift-hint').textContent = 'a little love, just for you ♡';
+    startBirthdaySong();
+    celebrate(65);
+    window.setTimeout(showLetterPage, 750);
   });
 
   // Photo selections stay in this browser; nothing is uploaded.
