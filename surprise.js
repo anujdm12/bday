@@ -12,6 +12,7 @@
   const soundLabel = document.getElementById('soundLabel');
   const volumeSlider = document.getElementById('volumeSlider');
   const horseBgm = document.getElementById('horseBgm');
+  const walkDurationMs = 30000;
   let timers = [];
   let animationFrame = 0;
   let sequenceStart = performance.now();
@@ -98,6 +99,7 @@
 
   function finishWalkingSequence() {
     cinema.classList.add('walk-paused');
+    stage.classList.add('message-mode');
     revealMessage();
   }
 
@@ -108,13 +110,14 @@
     messageLines.forEach((line) => line.classList.remove('shown'));
     message.hidden = true;
     cinema.classList.remove('warmth', 'horse-entered', 'walk-paused');
+    stage.classList.remove('message-mode');
     sequenceStart = performance.now();
     if (horse) horse.position.x = travelStart;
     fallback.style.setProperty('--walk-x', '0px');
     fallbackLegs.forEach((leg) => leg.setAttribute('transform', 'rotate(0 0 0)'));
     later(() => cinema.classList.add('warmth'), 180);
     later(() => cinema.classList.add('horse-entered'), 650);
-    later(finishWalkingSequence, 10000);
+    later(finishWalkingSequence, walkDurationMs);
   }
 
   function createHorse(THREE) {
@@ -300,10 +303,14 @@
     const height = Math.max(1, stage.clientHeight);
     const aspect = width / height;
     const portrait = aspect < .8;
-    cameraStartZ = portrait ? 14.5 : 9.4;
-    travelStart = portrait ? -5.7 : -8.5;
-    travelEnd = portrait ? 5.7 : 8.5;
-    trackingRatio = portrait ? .35 : .4;
+    cameraStartZ = portrait ? 16 : 9.4;
+    trackingRatio = .05;
+    const endWalkHalfWidth = (cameraStartZ - .55) * Math.tan(35 * Math.PI / 360) * aspect;
+    const walkLimit = Math.min(portrait ? .35 : 1.15, endWalkHalfWidth * .12);
+    const horseScale = Math.max(.55, Math.min(portrait ? .94 : 1.08,
+      (endWalkHalfWidth - walkLimit * (1 - trackingRatio) - .1) / 1.9));
+    travelStart = -walkLimit;
+    travelEnd = walkLimit;
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: window.innerWidth > 600, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 600 ? 1.25 : 1.6));
     renderer.setSize(width, height, false);
@@ -347,7 +354,7 @@
 
     horse = createHorse(THREE);
     horse.position.set(travelStart, .06, 0);
-    horse.scale.setScalar(portrait ? 1.03 : 1.14);
+    horse.scale.setScalar(horseScale);
     const fadeMaterials = new Set();
     horse.traverse((object) => {
       if (!object.material) return;
@@ -379,7 +386,7 @@
       const nextHeight = Math.max(1, stage.clientHeight);
       renderer.setSize(nextWidth, nextHeight, false);
       camera.aspect = nextWidth / nextHeight;
-      cameraStartZ = camera.aspect < .8 ? 14.5 : 9.4;
+      cameraStartZ = camera.aspect < .8 ? 16 : 9.4;
       camera.position.z = cameraStartZ;
       camera.updateProjectionMatrix();
     });
@@ -400,11 +407,11 @@
   function animate(now) {
     if (cleaned) return;
     const elapsed = now - sequenceStart;
-    const progress = smooth(elapsed / 10000);
-    const gait = elapsed * Math.PI * 2 / 1700;
-    const walkAmount = 1 - smooth((elapsed - 10000) / 1150);
+    const progress = smooth(elapsed / walkDurationMs);
+    const gait = elapsed * Math.PI * 2 / 2800;
+    const walkAmount = 1 - smooth((elapsed - walkDurationMs) / 1150);
     const horseX = travelStart + (travelEnd - travelStart) * progress;
-    const fallbackTravel = (progress - .5) * stage.clientWidth * 1.2;
+    const fallbackTravel = (progress - .5) * stage.clientWidth * .14;
     fallback.style.setProperty('--walk-x', `${fallbackTravel}px`);
     fallbackLegs.forEach((leg, index) => {
       const phase = [0, Math.PI, Math.PI, 0][index] || 0;
@@ -428,7 +435,7 @@
       }
     }
     if (camera) {
-      const zoom = smooth(elapsed / 10000);
+      const zoom = smooth(elapsed / walkDurationMs);
       const trackX = horseX * trackingRatio;
       camera.position.z = cameraStartZ - zoom * (cameraStartZ > 10 ? .55 : .8);
       camera.position.x = trackX;
