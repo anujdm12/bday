@@ -12,7 +12,7 @@
   const soundLabel = document.getElementById('soundLabel');
   const volumeSlider = document.getElementById('volumeSlider');
   const horseBgm = document.getElementById('horseBgm');
-  const messageRevealMs = 12000;
+  const messageRevealMs = 5000;
   const walkDurationMs = 30000;
   let timers = [];
   let animationFrame = 0;
