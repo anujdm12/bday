@@ -5,7 +5,6 @@
   const fallback = document.getElementById('fallbackHorse');
   const fallbackLegs = [...fallback.querySelectorAll('.walk-leg')];
   const fallbackFigure = fallback.querySelector('.horse-figure');
-  const waitOverlay = document.getElementById('waitOverlay');
   const message = document.getElementById('finalMessage');
   const messageLines = [...document.querySelectorAll('.message-line')];
   const audioFallback = document.getElementById('audioFallback');
@@ -99,11 +98,7 @@
 
   function finishWalkingSequence() {
     cinema.classList.add('walk-paused');
-    waitOverlay.classList.add('leaving');
-    later(() => {
-      waitOverlay.hidden = true;
-      revealMessage();
-    }, 760);
+    revealMessage();
   }
 
   function startCinematic() {
@@ -113,9 +108,6 @@
     messageLines.forEach((line) => line.classList.remove('shown'));
     message.hidden = true;
     cinema.classList.remove('warmth', 'horse-entered', 'walk-paused');
-    waitOverlay.hidden = false;
-    waitOverlay.classList.remove('leaving');
-    waitOverlay.classList.add('active');
     sequenceStart = performance.now();
     if (horse) horse.position.x = travelStart;
     fallback.style.setProperty('--walk-x', '0px');
@@ -309,8 +301,8 @@
     const aspect = width / height;
     const portrait = aspect < .8;
     cameraStartZ = portrait ? 14.5 : 9.4;
-    travelStart = portrait ? -2.1 : -6.4;
-    travelEnd = portrait ? 2.1 : 6.4;
+    travelStart = portrait ? -5.7 : -8.5;
+    travelEnd = portrait ? 5.7 : 8.5;
     trackingRatio = portrait ? .35 : .4;
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: window.innerWidth > 600, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 600 ? 1.25 : 1.6));
@@ -412,7 +404,7 @@
     const gait = elapsed * Math.PI * 2 / 1700;
     const walkAmount = 1 - smooth((elapsed - 10000) / 1150);
     const horseX = travelStart + (travelEnd - travelStart) * progress;
-    const fallbackTravel = (progress - .5) * stage.clientWidth * .72;
+    const fallbackTravel = (progress - .5) * stage.clientWidth * 1.2;
     fallback.style.setProperty('--walk-x', `${fallbackTravel}px`);
     fallbackLegs.forEach((leg, index) => {
       const phase = [0, Math.PI, Math.PI, 0][index] || 0;
